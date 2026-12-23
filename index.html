@@ -372,6 +372,21 @@
     .first-photo-copy b { font-size:clamp(1.3rem,2.4vw,2rem); line-height:1.05; }
     .first-photo-frame { border:4px solid white; overflow:hidden; min-height:0; height:390px; transform:rotate(1deg); }
     .first-photo-frame img { width:100%; height:100%; object-fit:cover; display:block; }
+    .first-photo-mystery { position:absolute; z-index:4; inset:0; display:grid; grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr); align-items:center; gap:clamp(18px,4vw,70px); width:min(1180px,calc(100% - 2 * var(--pad))); margin:auto; transition:opacity .55s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+    .first-photo-mystery h2 { margin:.35rem 0 1.4rem; font-size:clamp(3.2rem,7vw,7rem); }
+    .mystery-button { border:3px solid var(--ink); background:var(--lime); color:var(--ink); padding:.85rem 1.5rem; box-shadow:7px 7px 0 var(--ink); font-size:clamp(1rem,1.8vw,1.3rem); font-weight:950; cursor:pointer; transition:.2s ease; }
+    .mystery-button:hover, .mystery-button:focus-visible { transform:translate(3px,3px); box-shadow:4px 4px 0 var(--ink); outline:3px solid white; outline-offset:4px; }
+    .mystery-stage { position:relative; height:min(72vh,650px); display:grid; place-items:end center; }
+    .mystery-sunsun { position:relative; z-index:2; width:min(100%,520px); max-height:68vh; object-fit:contain; filter:drop-shadow(0 24px 32px rgba(0,0,0,.32)); animation:mysteryThink 3.2s ease-in-out infinite; }
+    .mystery-question { position:absolute; z-index:3; font-size:clamp(2.4rem,5vw,5.6rem); font-weight:950; line-height:1; text-shadow:4px 4px 0 var(--ink); animation:mysteryQuestion 2.8s ease-in-out infinite; }
+    .mystery-question.q1 { left:3%; top:13%; color:var(--pink); transform:rotate(-14deg); }
+    .mystery-question.q2 { right:0; top:7%; color:var(--lime); animation-delay:-.8s; transform:rotate(12deg); }
+    .mystery-question.q3 { right:8%; bottom:22%; color:#60a5ff; animation-delay:-1.6s; transform:rotate(18deg); }
+    .first-photo-answer { opacity:0; visibility:hidden; transform:scale(.97); transition:opacity .55s ease .18s, transform .65s cubic-bezier(.2,.8,.2,1) .18s; }
+    .first-photo.revealed .first-photo-mystery { opacity:0; visibility:hidden; pointer-events:none; transform:scale(.96); }
+    .first-photo.revealed .first-photo-answer { opacity:1; visibility:visible; transform:none; }
+    @keyframes mysteryThink { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-9px) rotate(1deg); } }
+    @keyframes mysteryQuestion { 0%,100% { margin-top:0; opacity:.72; } 50% { margin-top:-12px; opacity:1; } }
 
     .broadcast-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:1rem; }
     .broadcast-card { border:3px solid var(--ink); background:rgba(255,255,255,.28); padding:1rem; }
@@ -570,6 +585,14 @@
       .first-photo-copy strong { font-size:11vw; }
       .first-photo-copy b { font-size:.77rem; }
       .first-photo-frame { min-height:0; height:58vh; transform:none; }
+      .first-photo-mystery { grid-template-columns:1fr; grid-template-rows:auto 1fr; align-content:start; gap:0; width:calc(100% - 2 * var(--pad)); padding-top:70px; }
+      .first-photo-mystery h2 { font-size:11vw; margin:.25rem 0 .85rem; }
+      .mystery-button { padding:.65rem 1.15rem; box-shadow:5px 5px 0 var(--ink); }
+      .mystery-stage { height:52vh; margin-top:-1.5rem; }
+      .mystery-sunsun { max-height:50vh; width:auto; max-width:82vw; }
+      .mystery-question.q1 { left:5%; top:13%; }
+      .mystery-question.q2 { right:5%; top:6%; }
+      .mystery-question.q3 { right:8%; bottom:18%; }
       .home-grid { gap: 7px; margin-top: .6rem; }
       .home-then, .home-now { padding: .8rem; }
       .home-grid blockquote { font-size: .88rem; }
@@ -727,7 +750,20 @@
     </section>
 
     <section class="slide first-photo" data-title="Первое фото">
-      <div class="inner">
+      <div class="first-photo-mystery">
+        <div class="mystery-copy">
+          <div class="eyebrow">маленькая загадка</div>
+          <h2>Угадайте,<br>с чего начался год?</h2>
+          <button class="mystery-button" id="revealFirstPhoto" type="button">Вжух</button>
+        </div>
+        <div class="mystery-stage" aria-hidden="true">
+          <span class="mystery-question q1">?</span>
+          <span class="mystery-question q2">?</span>
+          <span class="mystery-question q3">?</span>
+          <img class="mystery-sunsun" src="assets/sunsun-thinking.png" alt="">
+        </div>
+      </div>
+      <div class="inner first-photo-answer" aria-hidden="true">
         <div class="eyebrow reveal">первое фото 2026</div>
         <h2 class="reveal d1">Год начался<br>с кота на носке</h2>
         <div class="first-photo-grid reveal d2">
@@ -997,6 +1033,12 @@
       document.getElementById('infoBtn').addEventListener('click', () => modal.classList.add('open'));
       document.getElementById('closeInfo').addEventListener('click', () => modal.classList.remove('open'));
       modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
+      const firstPhotoSlide = document.querySelector('.first-photo');
+      const firstPhotoAnswer = firstPhotoSlide.querySelector('.first-photo-answer');
+      document.getElementById('revealFirstPhoto').addEventListener('click', () => {
+        firstPhotoSlide.classList.add('revealed');
+        firstPhotoAnswer.setAttribute('aria-hidden', 'false');
+      });
       document.getElementById('replayBtn').addEventListener('click', () => go(0));
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn;
